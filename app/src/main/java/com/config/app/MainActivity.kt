@@ -169,30 +169,18 @@ class MainActivity : AppCompatActivity() {
             true
         }
 
-        // === АВТОВОССТАНОВЛЕНИЕ VPN ПРИ СТАРТЕ ===
+        // Restore once. An enabled auto-connect must not overwrite the last profile.
         val vpnStateStorage = VpnStateStorage(this)
-        if (vpnStateStorage.wasConnected()) {
-            val lastServerId = vpnStateStorage.getLastServer()
-            val lastServer = servers.find { it.id == lastServerId } ?: servers.firstOrNull { 
-                it.interfacePrivateKey.isNotEmpty() && it.peerPublicKey.isNotEmpty() && it.peerEndpoint.isNotEmpty()
-            }
-            lastServer?.let {
+        val autoConnect = AutoConnectStorage(this)
+        if (vpnStateStorage.wasConnected() || autoConnect.isEnabled()) {
+            val lastId = vpnStateStorage.getLastServer()
+            val candidate = ServerSelection.forRestore(servers, lastId.orEmpty())
+            candidate?.let {
                 selectedServer = it
                 serverAdapter.setSelectedServer(it.id)
                 requestVpnPermissionAndConnect(it)
             }
         }
-        // ==========================================
-
-        val autoConnect = AutoConnectStorage(this)
-        if (autoConnect.isEnabled()) {
-            val validServer = servers.firstOrNull { hasValidConfig(it) }
-            validServer?.let {
-                selectedServer = it
-                requestVpnPermissionAndConnect(it)
-            }
-        }
-
     }
 
     private fun loadServers() {

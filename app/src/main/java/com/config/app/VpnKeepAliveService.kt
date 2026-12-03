@@ -27,14 +27,12 @@ class VpnKeepAliveService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private var checkRunnable: Runnable? = null
     private var vpnManager: VpnManager? = null
-    private var serverStorage: ServerStorage? = null
     private var vpnStateStorage: VpnStateStorage? = null
 
     override fun onCreate() {
         super.onCreate()
         Log.i(TAG, "Service created")
         vpnManager = VpnManager.getInstance(this)
-        serverStorage = ServerStorage(this)
         vpnStateStorage = VpnStateStorage(this)
     }
 
@@ -45,10 +43,7 @@ class VpnKeepAliveService : Service() {
         // Восстанавливаем VPN если был подключен
         if (vpnStateStorage?.wasConnected() == true && vpnManager?.getStatus() == VpnStatus.DISCONNECTED) {
             val lastServerId = vpnStateStorage?.getLastServer()
-            val servers = serverStorage?.loadServers() ?: emptyList()
-            val server = servers.find { it.id == lastServerId } ?: servers.firstOrNull { 
-                it.interfacePrivateKey.isNotEmpty() && it.peerPublicKey.isNotEmpty() && it.peerEndpoint.isNotEmpty()
-            }
+            val server = ServerSelection.forRestore(EmbeddedServers.all(this@VpnKeepAliveService), lastServerId.orEmpty())
 
             server?.let {
                 Log.i(TAG, "Restoring VPN connection to ${it.name}")
@@ -103,10 +98,7 @@ class VpnKeepAliveService : Service() {
             override fun run() {
                 if (vpnStateStorage?.wasConnected() == true && vpnManager?.getStatus() == VpnStatus.DISCONNECTED) {
                     val lastServerId = vpnStateStorage?.getLastServer()
-                    val servers = serverStorage?.loadServers() ?: emptyList()
-                    val server = servers.find { it.id == lastServerId } ?: servers.firstOrNull { 
-                        it.interfacePrivateKey.isNotEmpty() && it.peerPublicKey.isNotEmpty() && it.peerEndpoint.isNotEmpty()
-                    }
+                    val server = ServerSelection.forRestore(EmbeddedServers.all(this@VpnKeepAliveService), lastServerId.orEmpty())
                     server?.let {
                         Log.i(TAG, "VPN disconnected unexpectedly — reconnecting to ${it.name}")
                         vpnManager?.connect(it)

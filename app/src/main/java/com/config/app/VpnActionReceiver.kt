@@ -23,7 +23,7 @@ class VpnActionReceiver : BroadcastReceiver() {
             validServer?.let {
                 CoroutineScope(Dispatchers.IO).launch {
                     try {
-                        vpnManager.connect(it)
+                        vpnManager.connect(it, useConfiguredAppServer = true)
                     } catch (e: Exception) {
                         android.util.Log.e("VpnActionReceiver", "Connect failed", e)
                     }
