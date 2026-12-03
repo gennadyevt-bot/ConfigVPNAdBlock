@@ -60,19 +60,15 @@ class VpnManager private constructor(private val context: Context) {
         return VpnService.prepare(context) == null
     }
 
-    fun connect(server: ServerInfo, useConfiguredAppServer: Boolean = false) {
+    fun connect(server: ServerInfo) {
         val request = lifecycleRequests.incrementAndGet()
         scope.launch {
             lifecycleMutex.withLock {
                 if (request == lifecycleRequests.get()) {
                     val appPrefs = AppVpnStorage(context)
-                    val target = ServerSelection.forConnect(
-                        server, EmbeddedServers.all(context),
-                        appPrefs.configuration(), useConfiguredAppServer
-                    )
-                    if (appPrefs.isEnabled()) appPrefs.setServerId(target.id)
-                    AdBlockLog.add("VPN_PROFILE_SELECTED id=${target.id} source=" +
-                        (if (useConfiguredAppServer) "automatic" else "explicit"))
+                    val target = if (appPrefs.isEnabled()) {
+                        EmbeddedServers.all(context).firstOrNull { it.id == appPrefs.getServerId() } ?: server
+                    } else server
                     connectLocked(target, false, request)
                 }
             }

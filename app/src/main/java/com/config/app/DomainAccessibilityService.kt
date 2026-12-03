@@ -334,7 +334,7 @@ class DomainAccessibilityService : AccessibilityService() {
                     it.peerEndpoint.isNotEmpty()
                 }
                 if (valid != null) {
-                    vpnManager?.connect(valid, useConfiguredAppServer = true)
+                    vpnManager?.connect(valid)
                     showConnectedNotification(domain)
                 } else {
                     showToast("Нет валидных серверов")
