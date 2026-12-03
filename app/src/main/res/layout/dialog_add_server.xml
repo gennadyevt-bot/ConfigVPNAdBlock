@@ -115,6 +115,18 @@
             android:layout_marginBottom="8dp" />
 
         <EditText
+            android:id="@+id/etMtu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="MTU (пусто = автоматически)"
+            android:inputType="number"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#888888"
+            android:background="@drawable/domain_input_bg"
+            android:padding="12dp"
+            android:layout_marginBottom="8dp" />
+
+        <EditText
             android:id="@+id/etPresharedKey"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

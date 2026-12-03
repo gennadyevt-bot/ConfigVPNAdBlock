@@ -11,8 +11,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Reserve a higher update code for devices with unpublished PC builds (100+).
-        versionCode = 1100
-        versionName = "6.0.0-alpha107"
+        versionCode = 1101
+        versionName = "6.0.0-alpha108"
         ndk {
             abiFilters += "arm64-v8a"
         }

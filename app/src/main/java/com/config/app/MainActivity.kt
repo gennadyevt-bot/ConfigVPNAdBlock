@@ -205,19 +205,10 @@ class MainActivity : AppCompatActivity() {
             embeddedIds.add(emb.id)
         }
 
-        // Пользовательские слоты (до 5) — с миграцией: убираем из хранилища
-        // дубликаты встроенных конфигов (сохранённые тестовой сборкой)
-        val saved = serverStorage.loadServers().filter { userSrv ->
-            embeddedIds.none { embId ->
-                val emb = servers.firstOrNull { it.id == embId }
-                emb != null && emb.interfacePrivateKey == userSrv.interfacePrivateKey
-            }
-        }.toMutableList()
-        while (saved.size < 5) {
-            saved.add(ServerInfo(id = "user_${saved.size}", name = "Empty Slot"))
-        }
-        servers.addAll(saved.take(5))
-        serverStorage.saveServers(saved.take(5))
+        // Никогда не удаляем импортированные профили по совпадению ключа.
+        // Один ключ может использоваться с разными адресами, портами и MTU.
+        val saved = UserProfileSlots.withEmptySlots(serverStorage.loadServers(), embeddedIds)
+        servers.addAll(saved)
     }
 
     private fun saveUserServers() {
@@ -411,6 +402,7 @@ class MainActivity : AppCompatActivity() {
         val etPublicKey = view.findViewById<EditText>(R.id.etPublicKey)
         val etAddress = view.findViewById<EditText>(R.id.etAddress)
         val etDns = view.findViewById<EditText>(R.id.etDns)
+        val etMtu = view.findViewById<EditText>(R.id.etMtu)
         val etPresharedKey = view.findViewById<EditText>(R.id.etPresharedKey)
         val etAllowedIPs = view.findViewById<EditText>(R.id.etAllowedIPs)
         val etPersistentKeepalive = view.findViewById<EditText>(R.id.etPersistentKeepalive)
@@ -460,6 +452,7 @@ class MainActivity : AppCompatActivity() {
                     name = name.ifEmpty { "Server ${position + 1}" },
                     interfaceAddress = address,
                     interfaceDns = dns,
+                    interfaceMtu = etMtu.text.toString().trim(),
                     interfacePrivateKey = privateKey,
                     peerPublicKey = publicKey,
                     peerPresharedKey = presharedKey,
@@ -499,6 +492,7 @@ class MainActivity : AppCompatActivity() {
         val etPublicKey = view.findViewById<EditText>(R.id.etPublicKey)
         val etAddress = view.findViewById<EditText>(R.id.etAddress)
         val etDns = view.findViewById<EditText>(R.id.etDns)
+        val etMtu = view.findViewById<EditText>(R.id.etMtu)
         val etPresharedKey = view.findViewById<EditText>(R.id.etPresharedKey)
         val etAllowedIPs = view.findViewById<EditText>(R.id.etAllowedIPs)
         val etPersistentKeepalive = view.findViewById<EditText>(R.id.etPersistentKeepalive)
@@ -520,6 +514,7 @@ class MainActivity : AppCompatActivity() {
         etPublicKey.setText(server.peerPublicKey)
         etAddress.setText(server.interfaceAddress)
         etDns.setText(server.interfaceDns)
+        etMtu.setText(server.interfaceMtu)
         etPresharedKey.setText(server.peerPresharedKey)
         etAllowedIPs.setText(server.peerAllowedIPs)
         etPersistentKeepalive.setText(server.peerPersistentKeepalive)
@@ -543,6 +538,7 @@ class MainActivity : AppCompatActivity() {
                     name = etName.text.toString().trim().ifEmpty { server.name },
                     interfaceAddress = etAddress.text.toString().trim().ifEmpty { server.interfaceAddress },
                     interfaceDns = etDns.text.toString().trim().ifEmpty { server.interfaceDns },
+                    interfaceMtu = etMtu.text.toString().trim(),
                     interfacePrivateKey = etPrivateKey.text.toString().trim().ifEmpty { server.interfacePrivateKey },
                     peerPublicKey = etPublicKey.text.toString().trim().ifEmpty { server.peerPublicKey },
                     peerPresharedKey = etPresharedKey.text.toString().trim(),
@@ -585,6 +581,7 @@ class MainActivity : AppCompatActivity() {
         view.findViewById<EditText>(R.id.etPublicKey).setText(config.peerPublicKey)
         view.findViewById<EditText>(R.id.etAddress).setText(config.interfaceAddress)
         view.findViewById<EditText>(R.id.etDns).setText(config.interfaceDns)
+        view.findViewById<EditText>(R.id.etMtu).setText(config.interfaceMtu)
         view.findViewById<EditText>(R.id.etPresharedKey).setText(config.peerPresharedKey)
         view.findViewById<EditText>(R.id.etAllowedIPs).setText(config.peerAllowedIPs)
         view.findViewById<EditText>(R.id.etPersistentKeepalive).setText(config.peerPersistentKeepalive)
